@@ -4,13 +4,77 @@ import {
   createContext,
   useContext,
   useState,
-  useEffect,
   useCallback,
+  useSyncExternalStore,
   ReactNode,
 } from "react";
 import { CartItem } from "@/types/cart";
 
 const STORAGE_KEY = "nakenmoto-cart";
+
+const EMPTY_ITEMS: CartItem[] = [];
+
+/**
+ * localStorage-backed cart store.
+ *
+ * The cart lives in an external store rather than in component state hydrated
+ * from an effect: `useSyncExternalStore` renders the (empty) server snapshot
+ * during hydration and swaps in the persisted items immediately afterwards,
+ * so there is no SSR mismatch and no setState inside an effect.
+ */
+const listeners = new Set<() => void>();
+
+let cachedRaw: string | null = null;
+let cachedItems: CartItem[] = EMPTY_ITEMS;
+
+function parseItems(raw: string | null): CartItem[] {
+  if (!raw) return EMPTY_ITEMS;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CartItem[]) : EMPTY_ITEMS;
+  } catch {
+    return EMPTY_ITEMS;
+  }
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * Must be referentially stable while the stored value is unchanged, hence the
+ * raw-string cache.
+ */
+function getSnapshot(): CartItem[] {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedItems = parseItems(raw);
+  }
+  return cachedItems;
+}
+
+function getServerSnapshot(): CartItem[] {
+  return EMPTY_ITEMS;
+}
+
+function setStoredItems(updater: (prev: CartItem[]) => CartItem[]): void {
+  const next = updater(getSnapshot());
+  cachedItems = next;
+  cachedRaw = JSON.stringify(next);
+  try {
+    localStorage.setItem(STORAGE_KEY, cachedRaw);
+  } catch {}
+  listeners.forEach((listener) => listener());
+}
 
 interface CartContextValue {
   items: CartItem[];
@@ -39,24 +103,8 @@ export function useCart() {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  // Hydrate from localStorage
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) setItems(JSON.parse(stored));
-    } catch {}
-    setHydrated(true);
-  }, []);
-
-  // Persist to localStorage
-  useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items, hydrated]);
 
   const addItem = useCallback(
     (
@@ -64,7 +112,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       size: string,
       quantity = 1
     ) => {
-      setItems((prev) => {
+      setStoredItems((prev) => {
         const existing = prev.find(
           (i) => i.productId === product.id && i.size === size
         );
@@ -84,7 +132,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const removeItem = useCallback((productId: string, size: string) => {
-    setItems((prev) =>
+    setStoredItems((prev) =>
       prev.filter((i) => !(i.productId === productId && i.size === size))
     );
   }, []);
@@ -95,7 +143,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeItem(productId, size);
         return;
       }
-      setItems((prev) =>
+      setStoredItems((prev) =>
         prev.map((i) =>
           i.productId === productId && i.size === size
             ? { ...i, quantity }
@@ -106,7 +154,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [removeItem]
   );
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const clearCart = useCallback(() => setStoredItems(() => EMPTY_ITEMS), []);
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 

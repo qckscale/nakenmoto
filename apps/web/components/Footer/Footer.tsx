@@ -29,7 +29,6 @@ interface FooterProps {
   collections: any[];
 }
 export function Footer({ footer, collections }: FooterProps) {
-  if (!footer) return null;
   const pathname = usePathname();
   const locale = pathname.startsWith("/en") ? "en" : "sv";
   const defaultLinks = useMemo(
@@ -57,6 +56,8 @@ export function Footer({ footer, collections }: FooterProps) {
     () => (collections || []).slice(halfIndex),
     [collections, halfIndex]
   );
+
+  if (!footer) return null;
 
   return (
     <>
