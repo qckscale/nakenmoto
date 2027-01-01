@@ -5,9 +5,10 @@ Monorepo for the NakenMoto streetwear webshop — clothing designed for naked bi
 ## Structure
 
 ```
-apps/web/       Next.js 14+ frontend (App Router, SCSS Modules)
+apps/web/       Next.js 16 frontend (App Router, SCSS Modules)
 apps/studio/    Sanity CMS studio
 scripts/        Tooling (Notion-to-Sanity sync, seed data)
+docs/           Phase plan and environments
 ```
 
 ## Setup
@@ -31,6 +32,8 @@ The following env vars are required in `apps/web/.env.local`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
 | `RESEND_API_KEY` | Resend API key (transactional email) |
+| `BASE_URL` | Public origin, used in robots.txt and the sitemap (default `http://localhost:3000`) |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics measurement ID (optional) |
 
 For the Notion-to-Sanity sync (GitHub Action secrets):
 
@@ -52,13 +55,15 @@ npm run studio:dev   # Start Sanity Studio dev server
 
 ## Deployment
 
-- **Frontend:** Vercel (auto-deploy from `main` branch)
+- **Frontend:** Vercel, from `main` (not set up yet)
+- **Database:** Supabase; local CLI stack for development, hosted project for production.
+  See [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md)
 - **CMS:** Sanity hosted studio (`npm run studio:deploy`)
 - **Content sync:** GitHub Action triggered by Notion automation or manual dispatch
 
 ## Tech stack
 
-- Next.js 14+ (App Router) / TypeScript / SCSS Modules
+- Next.js 16 (App Router) / TypeScript / SCSS Modules
 - Sanity CMS
 - Supabase (orders database)
 - Resend (transactional email)
