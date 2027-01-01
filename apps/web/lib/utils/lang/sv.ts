@@ -49,4 +49,7 @@ export const sv: Record<string, string> = {
   error_body: "Ett oväntat fel inträffade. Försök igen.",
   try_again: "Försök igen",
   back_to_shop: "Tillbaka till shoppen",
+  contact_error_invalid: "Kontrollera fälten och försök igen.",
+  contact_error_failed:
+    "Meddelandet kunde inte skickas. Det du skrev finns kvar, så försök gärna igen om en stund.",
 };
