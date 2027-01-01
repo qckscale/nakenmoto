@@ -16,7 +16,7 @@ Rules:
 
 1. Production secret keys exist only in Vercel's *Production* environment. They are never in
    `.env.local`, and never in Vercel's *Preview* environment. Preview gets the public
-   (publishable) key, and row level security lets it read products and prices, never orders.
+   (publishable) key, which can read the view `catalog` (what the shop shows) and nothing else.
 2. The schema changes only through files in `apps/web/supabase/migrations`. Nothing is edited by
    hand in the production dashboard.
 3. Data never moves between local and production. `seed.sql` is for local use only.

@@ -57,7 +57,7 @@ moto/
 │   │   ├── public/
 │   │   │   └── design/           # Figma exports and design references
 │   └── studio/                   # Sanity Studio (schemas, config)
-├── scripts/                      # Notion→Sanity sync, Sanity→Supabase, seed SQL
+├── scripts/                      # Bulk prices (CSV), product sync, Notion→Sanity sync (paused)
 └── docs/
     ├── PLAN.md                   # Findings, decisions, phases
     └── ENVIRONMENTS.md           # Vercel, Supabase, migrations
@@ -96,6 +96,7 @@ moto/
 
 - Studio lives in this monorepo at `apps/studio` (schemas, config)
 - Client configured in `apps/web/lib/sanity/client.ts`
+- Pages read products through `apps/web/lib/catalog.ts`, which joins Sanity and Supabase
 - GROQ queries in `apps/web/lib/sanity/queries.ts`
 - Types manually maintained in `apps/web/types/`
 
