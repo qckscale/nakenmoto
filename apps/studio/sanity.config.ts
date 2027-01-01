@@ -23,6 +23,9 @@ export default defineConfig({
             S.listItem()
               .title('Collections')
               .child(S.documentTypeList('collection').title('Collections')),
+            S.listItem()
+              .title('Manufacturers')
+              .child(S.documentTypeList('manufacturer').title('Manufacturers')),
             S.listItem().title('Articles').child(S.documentTypeList('post').title('Articles')),
             S.listItem()
               .title('Categories')
