@@ -8,7 +8,7 @@ Monorepo for the NakenMoto streetwear webshop — clothing designed for naked bi
 apps/web/       Next.js 16 frontend (App Router, SCSS Modules)
 apps/studio/    Sanity CMS studio
 scripts/        Tooling (Notion-to-Sanity sync, seed data)
-docs/           Phase plan and environments
+docs/           Plan and environments
 ```
 
 ## Setup
@@ -65,6 +65,6 @@ npm run studio:dev   # Start Sanity Studio dev server
 
 - Next.js 16 (App Router) / TypeScript / SCSS Modules
 - Sanity CMS
-- Supabase (orders database)
+- Supabase (prices, stock, orders)
 - Resend (transactional email)
-- Klarna Payments (planned)
+- Stripe Checkout (planned)

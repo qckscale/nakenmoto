@@ -16,9 +16,9 @@ A brand-focused webshop called NakenMoto selling moto streetwear and assesories 
 - **Framework:** Next.js 16 (App Router)
 - **Language:** TypeScript
 - **Styling:** SCSS Modules — no Tailwind, no CSS-in-JS
-- **CMS:** Sanity (managed in separate `moto-cms` repo)
-- **Payments:** Klarna Payments API (to be integrated)
-- **Orders DB:** Supabase / Postgres (to be set up)
+- **CMS:** Sanity (`apps/studio`): content only
+- **Payments:** Stripe Checkout (phase 19)
+- **Commerce DB:** Supabase / Postgres: prices, stock, orders
 - **Email:** Resend (transactional — order confirmations)
 
 ## Repo structure
@@ -59,7 +59,7 @@ moto/
 │   └── studio/                   # Sanity Studio (schemas, config)
 ├── scripts/                      # Notion→Sanity sync, Sanity→Supabase, seed SQL
 └── docs/
-    ├── ARCHITECTURE-REVIEW.md    # Findings and phase plan
+    ├── PLAN.md                   # Findings, decisions, phases
     └── ENVIRONMENTS.md           # Vercel, Supabase, migrations
 ```
 
@@ -99,12 +99,10 @@ moto/
 - GROQ queries in `apps/web/lib/sanity/queries.ts`
 - Types manually maintained in `apps/web/types/`
 
-## Klarna integration (planned)
+## Checkout (planned, phase 19)
 
-- Session creation: `POST /api/klarna/session`
-- Order confirmation webhook: `POST /api/klarna/webhook`
-- Helpers in `lib/klarna/`
-- Docs: https://docs.klarna.com
+Stripe Checkout. The flow, and the rules for price, stock and webhooks, are in `docs/PLAN.md`,
+section 4. Amounts are integers in öre.
 
 ## Environment variables
 
@@ -113,11 +111,6 @@ moto/
 NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
 SANITY_API_TOKEN=
-
-# Klarna
-KLARNA_API_URL=
-KLARNA_USERNAME=
-KLARNA_PASSWORD=
 
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=
@@ -146,7 +139,7 @@ Reference brands for aesthetic: Axel Arigato, Our Legacy, Aime Leon Dore.
 2. **Shop** — product grid, minimal filters
 3. **Product detail** — images, description, size/variant picker, add to cart
 4. **Cart** — slide-out drawer, persisted in localStorage
-5. **Checkout** — Klarna embedded or redirect flow
+5. **Checkout** — redirect to Stripe Checkout
 6. **Order confirmation** — success state + trigger confirmation email
 
 ## Commands
@@ -159,7 +152,7 @@ npm run lint      # ESLint — targets apps/web
 
 ## Deployment
 
-- Production is Vercel, from `main`. Not set up yet: phase 17 in `docs/ARCHITECTURE-REVIEW.md`.
+- Production is Vercel, from `main`. Not set up yet: phase 18 in `docs/PLAN.md`.
 - The Supabase stack in Docker is for local development and testing only. Production gets its own
   hosted project, and the schema moves there only through `apps/web/supabase/migrations`.
 - Environments, migrations and keys: `docs/ENVIRONMENTS.md`.

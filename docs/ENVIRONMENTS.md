@@ -7,19 +7,20 @@ development and testing only; production has its own hosted Supabase project.
 |---|---|---|---|
 | Used for | building and testing features | looking at a pull request | the shop |
 | Site | `npm run dev` | Vercel, one URL per pull request | Vercel, from `main`, `nakenmoto.com` |
-| Supabase | CLI stack in Docker (`apps/web/supabase`) | none | hosted project |
-| Stripe (phase 18) | test mode, webhooks through the Stripe CLI | none | live mode |
-| Data | `seed.sql` and test orders, can be wiped at any time | none | real orders |
+| Supabase | CLI stack in Docker (`apps/web/supabase`) | production, public key: reads products and prices only | hosted project |
+| Stripe (phase 19) | test mode, webhooks through the Stripe CLI | none | live mode |
+| Data | `seed.sql` and test orders, can be wiped at any time | real prices, no orders | real orders |
 
 Rules:
 
-1. Production keys exist only in Vercel's *Production* environment. They are never in
-   `.env.local`, and never in Vercel's *Preview* environment.
+1. Production secret keys exist only in Vercel's *Production* environment. They are never in
+   `.env.local`, and never in Vercel's *Preview* environment. Preview gets the public
+   (publishable) key, and row level security lets it read products and prices, never orders.
 2. The schema changes only through files in `apps/web/supabase/migrations`. Nothing is edited by
    hand in the production dashboard.
 3. Data never moves between local and production. `seed.sql` is for local use only.
 
-Checkout is tested locally, so previews need no database. If that stops being enough, add a second
+Checkout is tested locally and is switched off in previews. If that stops being enough, add a second
 hosted project for staging and give its keys to Preview.
 
 ## From feature to production
@@ -51,7 +52,7 @@ back; fix it with a new migration.
 Supabase:
 
 - [ ] Create the project in an EU region.
-- [ ] Do this after phase 16, so that the product tables are never created in production.
+- [ ] Do this after phase 17, so that production starts with the right price and stock tables.
 - [ ] `supabase login` and `supabase link --project-ref <ref>` from `apps/web`.
 - [ ] `supabase db push --remote --dry-run`, then without `--dry-run`.
 - [ ] Choose the plan. Free projects are paused after one week of inactivity, and daily backups
@@ -61,9 +62,9 @@ Supabase:
 Vercel:
 
 - [ ] Import the repository with root directory `apps/web`. The lockfile is in the repository root.
-- [ ] Check that the plan allows commercial use before launch.
+- [ ] Use a plan for commercial use. Hobby is for personal or non-commercial use only.
 - [ ] Production variables: the ones listed in the README, plus `BASE_URL=https://nakenmoto.com`.
-- [ ] Preview variables: the Sanity ones only.
+- [ ] Preview variables: Sanity, the Supabase URL and the Supabase public key. No secret keys.
 - [ ] Domain `nakenmoto.com`.
 
 `SUPABASE_SERVICE_ROLE_KEY` bypasses row level security. It is read on the server only and must
