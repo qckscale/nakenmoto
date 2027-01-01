@@ -8,7 +8,9 @@ import { getAllProductPricing } from "@/lib/supabase/products";
 import { translate } from "@/lib/utils/lang/translate";
 import { HeroSlider } from "@/components/HeroSlider/HeroSlider";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { i18Link } from "@/lib/utils/lang/getLink";
+import { isLocale } from "@/i18n-config";
 
 const DAY_MS = 86400000;
 
@@ -28,8 +30,13 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const [data, allPricing] = await Promise.all([
-    client.fetch<any>(HOMEPAGE_GROQ(locale), {}, { next: { revalidate: 60 } }),
+    client.fetch<any>(
+      HOMEPAGE_GROQ,
+      { locale, start: 0, end: 3 },
+      { next: { revalidate: 60 } }
+    ),
     getAllProductPricing(),
   ]);
   const { page, articles, collections } = data || {};
@@ -74,7 +81,7 @@ export default async function Home({
           <section className="container-width container-width-page">
             <h2 className="heading-2">
               {page?.homePage?.featuredProductsTitle ||
-                translate("featured_products", locale as "sv" | "en")}
+                translate("featured_products", locale)}
             </h2>
             <ProductGrid products={featuredProducts} locale={locale} />
           </section>
@@ -91,7 +98,7 @@ export default async function Home({
                 )}
                 className={styles.spotlightLink}
               >
-                {translate("view_collection", locale as "sv" | "en")} &rarr;
+                {translate("view_collection", locale)} &rarr;
               </Link>
             </div>
             <ProductGrid products={spotlightProducts} locale={locale} />

@@ -1,6 +1,7 @@
 import { COLLECTION_BY_SLUG_GROQ, client } from "@/lib/sanity";
 import { ProductGrid } from "@/components/ProductGrid/ProductGrid";
 import { notFound } from "next/navigation";
+import { isLocale } from "@/i18n-config";
 
 export async function generateMetadata({
   params,
@@ -8,9 +9,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>;
 }) {
   const { slug, locale } = await params;
+  if (!isLocale(locale)) notFound();
   const collection = await client.fetch<any>(
-    COLLECTION_BY_SLUG_GROQ(slug, locale),
-    {},
+    COLLECTION_BY_SLUG_GROQ,
+    { slug, locale },
     { next: { revalidate: 60 } },
   );
   if (!collection) notFound();
@@ -27,9 +29,10 @@ export default async function CollectionDetailPage({
   params: Promise<{ slug: string; locale: string }>;
 }) {
   const { slug, locale } = await params;
+  if (!isLocale(locale)) notFound();
   const collection = await client.fetch<any>(
-    COLLECTION_BY_SLUG_GROQ(slug, locale),
-    {},
+    COLLECTION_BY_SLUG_GROQ,
+    { slug, locale },
     { next: { revalidate: 60 } },
   );
   if (!collection) notFound();
