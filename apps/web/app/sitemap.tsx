@@ -1,14 +1,20 @@
 import { SITEMAP_GROQ, client } from "@/lib/sanity";
 import { MetadataRoute } from "next";
 
+export const dynamic = "force-dynamic";
+
 interface Slug {
   slug: string;
   priority: number;
   lastModified: string;
 }
 
+function getBaseUrl(): string {
+  return (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
 async function getSitemap(locale = "sv"): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.BASE_URL;
+  const baseUrl = getBaseUrl();
 
   const [{ page, articles, products, collections }] = await Promise.all([
     client.fetch<any>(SITEMAP_GROQ(locale), {}, { next: { revalidate: 60 } }),
@@ -27,19 +33,19 @@ async function getSitemap(locale = "sv"): Promise<MetadataRoute.Sitemap> {
         : new Date().toISOString(),
       changeFrequency: "daily",
     };
-  }, []);
+  });
 }
 
-function addSlugPrefixes(slug: Slug[], prefix: string): any[] {
-  return slug.map((item: Slug) => ({
-    ...slug,
+function addSlugPrefixes(slugs: Slug[], prefix: string): Slug[] {
+  return slugs.map((item: Slug) => ({
+    ...item,
     slug: `${prefix}/${item.slug}`,
   }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
-    const baseUrl = process.env.BASE_URL;
+    const baseUrl = getBaseUrl();
     const sitemapSv = await getSitemap("sv");
     const sitemapEn = await getSitemap("en");
 

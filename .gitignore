@@ -10,3 +10,4 @@ dist
 .serena/
 .screenshots
 .screenshots/*
+.claude/settings.local.json

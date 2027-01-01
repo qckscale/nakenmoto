@@ -10,6 +10,18 @@ import { HeroSlider } from "@/components/HeroSlider/HeroSlider";
 import Link from "next/link";
 import { i18Link } from "@/lib/utils/lang/getLink";
 
+const DAY_MS = 86400000;
+
+/**
+ * Picks the index of the collection to spotlight today. Kept outside the
+ * component because reading the clock is impure and must not happen during
+ * render.
+ */
+function getDailyIndex(length: number): number {
+  if (length <= 0) return 0;
+  return Math.floor(Date.now() / DAY_MS) % length;
+}
+
 export default async function Home({
   params,
 }: {
@@ -38,10 +50,7 @@ export default async function Home({
   const validCollections = (collections || []).filter(
     (c: any) => c.products && c.products.length > 0
   );
-  const dayIndex =
-    validCollections.length > 0
-      ? Math.floor(Date.now() / 86400000) % validCollections.length
-      : 0;
+  const dayIndex = getDailyIndex(validCollections.length);
   const spotlightCollection = validCollections[dayIndex] as
     | { title: string; slug: string; products: ProductContent[] }
     | undefined;

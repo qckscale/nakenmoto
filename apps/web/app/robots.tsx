@@ -1,20 +1,19 @@
 import { MetadataRoute } from "next";
 
+export const dynamic = "force-dynamic";
+
+function getBaseUrl(): string {
+  return (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
 export default function robots(): MetadataRoute.Robots {
-  try {
-  } catch (err) {
-    return {
-      rules: {
-        userAgent: "*",
-        allow: "/",
-      },
-    };
-  }
+  const baseUrl = getBaseUrl();
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: `${process.env.BASE_URL}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

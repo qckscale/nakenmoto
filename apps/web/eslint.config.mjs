@@ -1,3 +1,5 @@
 import coreWebVitals from "eslint-config-next/core-web-vitals";
 
-export default [...coreWebVitals];
+const config = [...coreWebVitals];
+
+export default config;
