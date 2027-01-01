@@ -27,11 +27,12 @@ The following env vars are required in `apps/web/.env.local`:
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID |
 | `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset (default: `production`) |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Sanity API version |
-| `SANITY_API_TOKEN` | Sanity write token |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
 | `RESEND_API_KEY` | Resend API key (transactional email) |
+| `CONTACT_FROM` | Sender of contact form emails, on a domain verified in Resend, e.g. `NakenMoto <web@example.com>` |
+| `CONTACT_TO` | The address that receives them (one address) |
 | `BASE_URL` | Public origin, used in robots.txt and the sitemap (default `http://localhost:3000`) |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics measurement ID (optional) |
 
@@ -59,7 +60,7 @@ npm run studio:dev   # Start Sanity Studio dev server
 - **Database:** Supabase; local CLI stack for development, hosted project for production.
   See [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md)
 - **CMS:** Sanity hosted studio (`npm run studio:deploy`)
-- **Content sync:** GitHub Action triggered by Notion automation or manual dispatch
+- **Content sync from Notion:** paused; the GitHub Action can only be started by hand
 
 ## Tech stack
 
