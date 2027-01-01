@@ -29,9 +29,11 @@ interface CatalogRow {
 
 /** All offers by Sanity id. One read per request, shared by all callers. */
 const getOffers = cache(async (): Promise<Map<string, Offer>> => {
-  const { data, error, status } = await getSupabase()
+  const { data, error, status, count } = await getSupabase()
     .from("catalog")
-    .select("sanity_id, price_ore, previous_lowest_ore, variants")
+    .select("sanity_id, price_ore, previous_lowest_ore, variants", {
+      count: "exact",
+    })
     .overrideTypes<CatalogRow[], { merge: false }>();
 
   // supabase-js reports an empty 404 as no data and no error.
@@ -41,6 +43,14 @@ const getOffers = cache(async (): Promise<Map<string, Offer>> => {
       `Could not read the catalog from Supabase (status ${status}): ${
         error?.message?.slice(0, 200) || "no data"
       }`
+    );
+  }
+
+  // Supabase cuts long answers (max_rows, 1000) without an error. The missing
+  // products would look "not for sale", so read in pages before that happens.
+  if (count === null || data.length < count) {
+    throw new Error(
+      `The catalog is incomplete: ${data.length} of ${count ?? "unknown"} rows`
     );
   }
 
