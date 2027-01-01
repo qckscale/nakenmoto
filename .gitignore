@@ -11,3 +11,5 @@ dist
 .screenshots
 .screenshots/*
 .claude/settings.local.json
+# Settings of the machine that runs the test environment
+docker-compose.override.yml

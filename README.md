@@ -57,6 +57,7 @@ npm run studio:dev   # Start Sanity Studio dev server
 ## Deployment
 
 - **Frontend:** Vercel, from `main` (not set up yet)
+- **Test environment:** the built site in Docker, `make up`
 - **Database:** Supabase; local CLI stack for development, hosted project for production.
   See [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md)
 - **CMS:** Sanity hosted studio (`npm run studio:deploy`)

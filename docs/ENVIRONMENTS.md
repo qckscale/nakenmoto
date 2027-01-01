@@ -1,7 +1,8 @@
 # Environments: Vercel and Supabase
 
-Decided 2027-01-01. The site runs on Vercel. The Supabase stack in Docker is for local
-development and testing only; production has its own hosted Supabase project.
+Decided 2027-01-01. The site runs on Vercel. Docker is for development and testing only: the
+Supabase stack, and a test copy of the built site next to it. Production has its own hosted
+Supabase project.
 
 | | Local | Preview | Production |
 |---|---|---|---|
@@ -23,13 +24,30 @@ Rules:
 Checkout is tested locally and is switched off in previews. If that stops being enough, add a second
 hosted project for staging and give its keys to Preview.
 
+## The test environment in Docker
+
+The built site in one container, against the local Supabase stack. Use it to try a branch on a phone
+or on another computer before it is merged.
+
+```bash
+make up       # build this checkout and replace the container
+make health   # is it up?
+make logs
+```
+
+- It shows whatever is checked out. Apply new migrations to the local database first
+  (`supabase migration up` keeps the data; `supabase db reset` starts over from the seed).
+- `.env` holds `MOTO_*` settings (address, port, Supabase URL). `docker-compose.override.yml` holds
+  other settings for one machine. Neither is in git.
+- It is never reachable from the internet and never gets production keys.
+
 ## From feature to production
 
 1. Start the local stack from `apps/web`: `supabase start`.
 2. Add a migration: `supabase migration new <name>`, and write the SQL.
 3. Rebuild the local database from nothing: `supabase db reset`. This wipes local data, replays
    every migration and loads `seed.sql`. It proves that the migrations work on an empty database.
-4. Test the feature locally, then open a pull request. Vercel builds a preview.
+4. Test the feature with `npm run dev`, or in the test environment. Then open a pull request. Vercel builds a preview.
 5. Before the merge, apply the migration to production:
 
    ```bash
