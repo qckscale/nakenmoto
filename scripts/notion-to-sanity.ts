@@ -100,6 +100,7 @@ function detectContentType(
 // ---------------------------------------------------------------------------
 
 type CollectionMap = Map<string, string>; // title (lowercased) → Sanity _id
+type SyncDocument = { _id: string; _type: string } & Record<string, any>;
 
 async function buildCollectionMap(sanity: ReturnType<typeof getSanityClient>) {
   const collections: Array<{ _id: string; title: any }> = await sanity.fetch(
@@ -154,7 +155,7 @@ function mapProduct(
   collectionMap: CollectionMap
 ) {
   const p = page.properties;
-  const doc: Record<string, any> = {
+  const doc: SyncDocument = {
     _id: `product-${slug}`,
     _type: "product",
     name: {
@@ -303,7 +304,7 @@ async function syncPage(
 
   console.log(`Syncing ${contentType}: "${slug}"`);
 
-  let doc: Record<string, any>;
+  let doc: SyncDocument;
   switch (contentType) {
     case "collection":
       doc = mapCollection(page, slug);

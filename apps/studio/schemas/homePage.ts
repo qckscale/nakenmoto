@@ -35,15 +35,5 @@ export default defineType({
       name: 'newsTitle',
       type: 'localeString',
     }),
-    defineField({
-      title: 'Testimonial title',
-      name: 'testimonialTitle',
-      type: 'localeString',
-    }),
-    defineField({
-      title: 'Testimonial sub-title text',
-      name: 'testimonialSubtitle',
-      type: 'localeBlockContent',
-    }),
   ],
 })
