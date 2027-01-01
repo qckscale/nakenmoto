@@ -154,6 +154,7 @@ npm run lint      # ESLint — targets apps/web
 ## Deployment
 
 - Production is Vercel, from `main`. Not set up yet: phase 18 in `docs/PLAN.md`.
+- `make up` builds this checkout into the test environment in Docker (`docker-compose.yml`).
 - The Supabase stack in Docker is for local development and testing only. Production gets its own
   hosted project, and the schema moves there only through `apps/web/supabase/migrations`.
 - Environments, migrations and keys: `docs/ENVIRONMENTS.md`.

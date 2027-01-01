@@ -1,0 +1,25 @@
+# Build context is the repo root (see apps/web/Dockerfile), so this file governs
+# everything the daemon has to upload. Dependencies are installed inside the image
+# from the root lockfile; host node_modules and build output must never leak in.
+node_modules
+**/node_modules
+**/.next
+.git
+
+# Secrets are never baked into an image. Runtime values come from docker-compose's
+# env_file, build-time NEXT_PUBLIC_* values come from build args.
+.env*
+**/.env*
+
+# Tooling / editor state with no bearing on the build.
+.serena
+.screenshots
+.claude
+.github
+
+*.log
+.DS_Store
+
+# The build recipe itself does not belong in the context.
+**/Dockerfile
+.dockerignore
