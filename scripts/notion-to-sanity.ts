@@ -336,17 +336,20 @@ async function syncPage(
     console.log(`  -> Created ${contentType} "${slug}" in Sanity`);
   }
 
-  // Update Notion status to "Publicerad"
+  // Update Notion: write back Sanity _id + set status to "Publicerad"
   try {
     await notion.pages.update({
       page_id: pageId,
       properties: {
+        "Sanity _id": {
+          rich_text: [{ type: "text", text: { content: _id } }],
+        },
         Status: { select: { name: STATUS_PUBLISHED } },
       },
     });
-    console.log(`  -> Notion status set to "${STATUS_PUBLISHED}"`);
+    console.log(`  -> Notion: wrote Sanity _id "${_id}", status "${STATUS_PUBLISHED}"`);
   } catch (err) {
-    console.warn(`  -> Could not update Notion status: ${err}`);
+    console.warn(`  -> Could not update Notion page: ${err}`);
   }
 }
 
