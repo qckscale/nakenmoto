@@ -15,7 +15,7 @@ export default defineType({
       title: 'Slug',
       type: 'slug',
       options: {
-        source: 'title',
+        source: 'title.sv',
         maxLength: 96,
       },
     }),
@@ -67,7 +67,7 @@ export default defineType({
     select: {
       title: 'title.sv',
       author: 'author.name',
-      media: 'mainImage',
+      media: 'thumbnail',
     },
     prepare(selection) {
       const {author} = selection

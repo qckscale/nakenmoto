@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import {
   ALL_PRODUCTS_GROQ,
   PRODUCTS_BY_COLLECTION_GROQ,
@@ -10,6 +11,7 @@ import { ProductGrid } from "@/components/ProductGrid/ProductGrid";
 import { CollectionFilter } from "@/components/CollectionFilter/CollectionFilter";
 import { Suspense } from "react";
 import { getAllProductPricing } from "@/lib/supabase/products";
+import { isLocale } from "@/i18n-config";
 
 export const metadata: Metadata = {
   title: "Shop | NakenMoto",
@@ -23,23 +25,24 @@ export default async function ShopPage({
   searchParams: Promise<{ collection?: string }>;
 }) {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const { collection } = await searchParams;
 
   const [productContent, collections, allPricing] = await Promise.all([
     collection
       ? client.fetch<ProductContent[]>(
-          PRODUCTS_BY_COLLECTION_GROQ(collection, locale),
-          {},
+          PRODUCTS_BY_COLLECTION_GROQ,
+          { collectionSlug: collection, locale },
           { next: { revalidate: 60 } }
         )
       : client.fetch<ProductContent[]>(
-          ALL_PRODUCTS_GROQ(locale),
-          {},
+          ALL_PRODUCTS_GROQ,
+          { locale },
           { next: { revalidate: 60 } }
         ),
     client.fetch<Collection[]>(
-      COLLECTIONS_GROQ(locale),
-      {},
+      COLLECTIONS_GROQ,
+      { locale },
       { next: { revalidate: 60 } }
     ),
     getAllProductPricing(),
@@ -60,7 +63,7 @@ export default async function ShopPage({
       <Suspense>
         <CollectionFilter
           collections={collections || []}
-          locale={locale as "sv" | "en"}
+          locale={locale}
         />
       </Suspense>
       <ProductGrid products={products} locale={locale} />

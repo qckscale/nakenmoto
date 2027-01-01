@@ -1,6 +1,5 @@
 import {defineField, defineType} from 'sanity'
 import {supportedLanguages} from '../sanity.constants'
-import {isUniqueAcrossAllDocuments} from '../lib/isUniqueAcrossAllDocuments'
 
 export default defineType({
   title: 'Localized title',

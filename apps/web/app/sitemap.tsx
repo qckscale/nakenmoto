@@ -1,5 +1,6 @@
 import { SITEMAP_GROQ, client } from "@/lib/sanity";
 import { MetadataRoute } from "next";
+import { Locale } from "@/i18n-config";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,11 @@ function getBaseUrl(): string {
   return (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }
 
-async function getSitemap(locale = "sv"): Promise<MetadataRoute.Sitemap> {
+async function getSitemap(locale: Locale): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getBaseUrl();
 
   const [{ page, articles, products, collections }] = await Promise.all([
-    client.fetch<any>(SITEMAP_GROQ(locale), {}, { next: { revalidate: 60 } }),
+    client.fetch<any>(SITEMAP_GROQ, {}, { next: { revalidate: 60 } }),
   ]);
 
   return [

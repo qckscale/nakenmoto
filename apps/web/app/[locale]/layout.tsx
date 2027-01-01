@@ -2,6 +2,7 @@ import type { Viewport } from "next";
 import { Header } from "@/components/Header/Header";
 import "../globals.scss";
 import { Space_Grotesk } from "next/font/google";
+import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer/Footer";
 import {
   GENERAL_SETTINGS,
@@ -12,6 +13,7 @@ import {
 import { ExternalScripts } from "@/components/ExternalScripts/ExternalScripts";
 import { CartProvider } from "@/lib/cart";
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer";
+import { isLocale } from "@/i18n-config";
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"] });
 
@@ -29,9 +31,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>;
 }) {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const generalSettings = await client.fetch<any>(
-    HOME_PAGE_SEO(locale),
-    {},
+    HOME_PAGE_SEO,
+    { locale },
     { next: { revalidate: 60 } },
   );
   return {
@@ -48,9 +51,10 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const [settings, collections] = await Promise.all([
-    client.fetch<any>(GENERAL_SETTINGS(locale), {}, { next: { revalidate: 60 } }),
-    client.fetch<any>(COLLECTIONS_GROQ(locale), {}, { next: { revalidate: 60 } }),
+    client.fetch<any>(GENERAL_SETTINGS, { locale }, { next: { revalidate: 60 } }),
+    client.fetch<any>(COLLECTIONS_GROQ, { locale }, { next: { revalidate: 60 } }),
   ]);
 
   return (
