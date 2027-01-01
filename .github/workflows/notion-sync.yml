@@ -6,17 +6,6 @@ name: Notion to Sanity Sync
 
 on:
   workflow_dispatch:
-    inputs:
-      run_scaffold:
-        description: 'Run Sanity→Supabase commerce scaffold after sync'
-        required: false
-        default: false
-        type: boolean
-      run_health_check:
-        description: 'Run cross-system health check after sync'
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -48,24 +37,3 @@ jobs:
           SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
           SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
           SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
-
-      - name: Scaffold Supabase commerce rows
-        if: inputs.run_scaffold
-        run: npx tsx scripts/sanity-to-supabase.ts
-        env:
-          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
-          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
-          SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-
-      - name: Run health check
-        if: inputs.run_health_check
-        run: npx tsx scripts/health-check.ts
-        env:
-          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
-          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
-          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
-          SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

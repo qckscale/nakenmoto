@@ -40,21 +40,3 @@
   margin: 4px 0;
   letter-spacing: 0.3px;
 }
-
-.priceBlock {
-  display: flex;
-  align-items: center;
-  gap: $spacing-sm;
-  font-size: 14px;
-}
-
-.salePrice {
-  color: var(--color-fg);
-  font-weight: 500;
-}
-
-.comparePrice {
-  color: var(--color-fg-muted);
-  text-decoration: line-through;
-  font-size: 13px;
-}

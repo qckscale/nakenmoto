@@ -1,0 +1,25 @@
+@use "../../styles/variables" as *;
+
+.priceBlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $spacing-xs $spacing-sm;
+  font-size: 14px;
+
+  &.large {
+    font-size: 18px;
+  }
+}
+
+.salePrice {
+  font-weight: 500;
+}
+
+.previousPrice {
+  font-size: 14px;
+}
+
+.notForSale {
+  color: var(--color-fg-muted);
+}

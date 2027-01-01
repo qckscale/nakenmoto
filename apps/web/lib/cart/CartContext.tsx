@@ -9,8 +9,11 @@ import {
   ReactNode,
 } from "react";
 import { CartItem } from "@/types/cart";
+import { ProductVariant } from "@/types/product";
 
-const STORAGE_KEY = "nakenmoto-cart";
+const STORAGE_KEY = "nakenmoto-cart-v2";
+// Carts under this key hold amounts in kronor or euro, so they are dropped.
+const OLD_STORAGE_KEY = "nakenmoto-cart";
 
 const EMPTY_ITEMS: CartItem[] = [];
 
@@ -38,6 +41,9 @@ function parseItems(raw: string | null): CartItem[] {
 }
 
 function subscribe(listener: () => void): () => void {
+  try {
+    localStorage.removeItem(OLD_STORAGE_KEY);
+  } catch {}
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -80,15 +86,15 @@ interface CartContextValue {
   items: CartItem[];
   addItem: (
     product: CartItem["product"] & { id: string },
-    size: string,
+    variant: ProductVariant,
     quantity?: number
   ) => void;
   removeItem: (productId: string, size: string) => void;
   updateQuantity: (productId: string, size: string, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
-  cartTotal: number;
-  cartCurrency: "SEK" | "EUR";
+  /** In öre, for display only. */
+  cartTotalOre: number;
   isDrawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -109,22 +115,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = useCallback(
     (
       product: CartItem["product"] & { id: string },
-      size: string,
+      { size, stock }: ProductVariant,
       quantity = 1
     ) => {
+      if (stock <= 0) return;
+      const { id, ...productData } = product;
       setStoredItems((prev) => {
         const existing = prev.find(
-          (i) => i.productId === product.id && i.size === size
+          (i) => i.productId === id && i.size === size
         );
-        if (existing) {
-          return prev.map((i) =>
-            i.productId === product.id && i.size === size
-              ? { ...i, quantity: i.quantity + quantity }
-              : i
-          );
-        }
-        const { id, ...productData } = product;
-        return [...prev, { productId: id, size, quantity, product: productData }];
+        const item: CartItem = {
+          productId: id,
+          size,
+          quantity: Math.min((existing?.quantity ?? 0) + quantity, stock),
+          stock,
+          product: productData,
+        };
+        return existing
+          ? prev.map((i) => (i === existing ? item : i))
+          : [...prev, item];
       });
       setIsDrawerOpen(true);
     },
@@ -146,7 +155,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setStoredItems((prev) =>
         prev.map((i) =>
           i.productId === productId && i.size === size
-            ? { ...i, quantity }
+            ? { ...i, quantity: Math.min(quantity, i.stock) }
             : i
         )
       );
@@ -159,11 +168,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   const cartCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const cartTotal = items.reduce(
-    (sum, i) => sum + i.product.price * i.quantity,
+  const cartTotalOre = items.reduce(
+    (sum, i) => sum + i.product.priceOre * i.quantity,
     0
   );
-  const cartCurrency = items.length > 0 ? items[0].product.currency : "SEK";
 
   return (
     <CartContext.Provider
@@ -174,8 +182,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         clearCart,
         cartCount,
-        cartTotal,
-        cartCurrency,
+        cartTotalOre,
         isDrawerOpen,
         openDrawer,
         closeDrawer,

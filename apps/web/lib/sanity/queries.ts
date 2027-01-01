@@ -206,6 +206,22 @@ export const PRODUCT_BY_SLUG_GROQ = `
     "title": title[$locale],
     "slug": slug.current
   },
+  // Required before a purchase, so Swedish is shown when the translation is missing.
+  "material": coalesce(material[$locale], material.sv),
+  "care": coalesce(care[$locale], care.sv),
+  "sizeGuide": coalesce(sizeGuide[$locale], sizeGuide.sv),
+  "safetyInformation": coalesce(safetyInformation[$locale], safetyInformation.sv),
+  manufacturer-> {
+    name,
+    postalAddress,
+    email,
+    website,
+    euResponsible {
+      name,
+      postalAddress,
+      email
+    }
+  },
   "seo": ${LOCALIZED_SEO}
 }`;
 
@@ -233,21 +249,6 @@ export const COLLECTION_BY_SLUG_GROQ = `
   "slug": slug.current,
   "description": description[$locale],
   "image": image.asset->url,
-  "products": *[_type == "product" && references(^._id)] | order(_createdAt desc) {
-    _id,
-    "name": name[$locale],
-    "slug": slug.current,
-    images[] {
-      _key,
-      "url": asset->url,
-      "alt": alt,
-      "lqip": asset->metadata.lqip
-    },
-    collection-> {
-      "title": title[$locale],
-      "slug": slug.current
-    }
-  },
   "seo": ${LOCALIZED_SEO}
 }`;
 

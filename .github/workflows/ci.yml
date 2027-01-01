@@ -60,6 +60,8 @@ jobs:
         run: npm run studio:build
       - name: Type check scripts
         run: npm run typecheck:scripts
+      - name: Test scripts
+        run: npm run test:scripts
 
   audit:
     name: Audit
@@ -81,8 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
-      # Plain Postgres has no Supabase roles (anon, authenticated, service_role) or schemas (auth,
-      # storage). The first migration that needs one must also add it to this job.
+      # Plain Postgres. tests/setup adds the Supabase roles and default privileges, but not the
+      # schemas (auth, storage). The first migration that needs one must also add it there.
       postgres:
         image: postgres:17
         env:
@@ -97,12 +99,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Apply migrations, then the seed
+      - name: Migrations on an empty database, the seed twice, then the tests
         shell: bash
+        working-directory: apps/web/supabase
         env:
           CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          for file in apps/web/supabase/migrations/*.sql apps/web/supabase/seed.sql; do
+          for file in tests/setup/*.sql migrations/*.sql seed.sql seed.sql tests/*.sql; do
             echo "== $file"
-            docker exec -i "$CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$file"
+            docker exec -i "$CONTAINER" psql -X -q -U postgres -d postgres -v ON_ERROR_STOP=1 < "$file"
           done

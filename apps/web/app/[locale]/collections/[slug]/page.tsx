@@ -1,4 +1,5 @@
 import { COLLECTION_BY_SLUG_GROQ, client } from "@/lib/sanity";
+import { getProducts } from "@/lib/catalog";
 import { ProductGrid } from "@/components/ProductGrid/ProductGrid";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n-config";
@@ -30,11 +31,14 @@ export default async function CollectionDetailPage({
 }) {
   const { slug, locale } = await params;
   if (!isLocale(locale)) notFound();
-  const collection = await client.fetch<any>(
-    COLLECTION_BY_SLUG_GROQ,
-    { slug, locale },
-    { next: { revalidate: 60 } },
-  );
+  const [collection, products] = await Promise.all([
+    client.fetch<any>(
+      COLLECTION_BY_SLUG_GROQ,
+      { slug, locale },
+      { next: { revalidate: 60 } },
+    ),
+    getProducts(locale, slug),
+  ]);
   if (!collection) notFound();
 
   return (
@@ -43,7 +47,7 @@ export default async function CollectionDetailPage({
       {collection.description && (
         <p>{collection.description}</p>
       )}
-      <ProductGrid products={collection.products || []} locale={locale} />
+      <ProductGrid products={products} locale={locale} />
     </div>
   );
 }

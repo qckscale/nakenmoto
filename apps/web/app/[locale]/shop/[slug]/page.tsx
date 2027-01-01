@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { PRODUCT_BY_SLUG_GROQ, PRODUCT_SEO, client } from "@/lib/sanity";
-import { ProductContent } from "@/types/product";
+import { PRODUCT_SEO, client } from "@/lib/sanity";
+import { getProduct } from "@/lib/catalog";
 import { ProductDetail } from "./ProductDetail";
-import { getProductPricing } from "@/lib/supabase/products";
 import { isLocale } from "@/i18n-config";
 
 export async function generateMetadata({
@@ -32,18 +31,8 @@ export default async function ProductDetailPage({
   const { slug, locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const productContent = await client.fetch<ProductContent | null>(
-    PRODUCT_BY_SLUG_GROQ,
-    { slug, locale },
-    { next: { revalidate: 60 } }
-  );
-
-  if (!productContent) notFound();
-
-  const pricing = await getProductPricing(productContent._id);
-  if (!pricing) notFound();
-
-  const product = { ...productContent, pricing };
+  const product = await getProduct(locale, slug);
+  if (!product) notFound();
 
   return <ProductDetail product={product} locale={locale} />;
 }

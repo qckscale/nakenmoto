@@ -1,22 +1,17 @@
 import Link from "next/link";
 import { Product } from "@/types/product";
-import { formatPrice } from "@/lib/utils/formatPrice";
-import { getLocalizedPrice } from "@/lib/utils/getLocalizedPrice";
+import { Locale } from "@/i18n-config";
+import { ProductPrice } from "@/components/ProductPrice/ProductPrice";
 import { i18Link } from "@/lib/utils/lang/getLink";
 import styles from "./ProductCard.module.scss";
 
 interface Props {
   product: Product;
-  locale: string;
+  locale: Locale;
 }
 
 export function ProductCard({ product, locale }: Props) {
-  const imageUrl = product.images?.[0]?.url;
-  const { price, compareAtPrice, currency } = getLocalizedPrice(
-    product.pricing,
-    locale
-  );
-  const isOnSale = compareAtPrice != null && compareAtPrice > price;
+  const imageUrl = product.images[0]?.url;
 
   return (
     <Link
@@ -39,16 +34,7 @@ export function ProductCard({ product, locale }: Props) {
           <span className={styles.collection}>{product.collection.title}</span>
         )}
         <h3 className={styles.name}>{product.name}</h3>
-        <div className={styles.priceBlock}>
-          <span className={isOnSale ? styles.salePrice : undefined}>
-            {formatPrice(price, locale, currency)}
-          </span>
-          {isOnSale && (
-            <span className={styles.comparePrice}>
-              {formatPrice(compareAtPrice!, locale, currency)}
-            </span>
-          )}
-        </div>
+        <ProductPrice offer={product.offer} locale={locale} />
       </div>
     </Link>
   );

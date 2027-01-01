@@ -29,7 +29,7 @@ The following env vars are required in `apps/web/.env.local`:
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Sanity API version |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key. Only the scripts use it until checkout exists (phase 19) |
 | `RESEND_API_KEY` | Resend API key (transactional email) |
 | `CONTACT_FROM` | Sender of contact form emails, on a domain verified in Resend, e.g. `NakenMoto <web@example.com>` |
 | `CONTACT_TO` | The address that receives them (one address) |
@@ -52,6 +52,10 @@ npm run dev          # Start Next.js dev server (localhost:3000)
 npm run build        # Production build
 npm run lint         # ESLint
 npm run studio:dev   # Start Sanity Studio dev server
+
+npm run products:sync                # Add new Sanity products to the database, and list what is missing
+npm run prices:export                # Write all prices to a CSV file for a spreadsheet
+npm run prices:import -- file.csv    # Show the difference, ask, and change all prices at once
 ```
 
 ## Deployment

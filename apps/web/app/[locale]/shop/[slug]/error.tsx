@@ -7,10 +7,10 @@ import Link from "next/link";
 import { i18n, isLocale } from "@/i18n-config";
 
 export default function ProductError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const pathname = usePathname();
   const segment = pathname.split("/")[1];
@@ -21,7 +21,7 @@ export default function ProductError({
     <main style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", padding: "2.5rem", textAlign: "center" }}>
       <h1 style={{ fontSize: "1.5rem", fontWeight: 500, marginBottom: "1rem" }}>{t("error_heading")}</h1>
       <p style={{ color: "var(--color-fg-muted)", marginBottom: "2.5rem" }}>{t("error_body")}</p>
-      <button onClick={reset} style={{ marginBottom: "1rem", cursor: "pointer", background: "none", border: "none", font: "inherit", textDecoration: "underline", textUnderlineOffset: "3px" }}>
+      <button onClick={retry} style={{ marginBottom: "1rem", cursor: "pointer", background: "none", border: "none", font: "inherit", textDecoration: "underline", textUnderlineOffset: "3px" }}>
         {t("try_again")}
       </button>
       <Link href={i18Link("shop", locale)} style={{ color: "var(--color-fg)", textDecoration: "underline", textUnderlineOffset: "3px" }}>

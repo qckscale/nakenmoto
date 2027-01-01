@@ -60,7 +60,7 @@ copy of name, price and VAT, so later product changes do not alter them.
 
 ## 5. What was found
 
-Phase 16 fixed the findings marked *done*.
+Phases 16 and 17 fixed the findings marked *done*.
 
 Must be fixed before the site is public:
 
@@ -71,10 +71,10 @@ Must be fixed before the site is public:
 | *Done.* Locale and slug are pasted into queries; use parameters | `lib/sanity/queries.ts` |
 | *Done.* The contact form says "sent" after 0.1 seconds even when sending fails. Input goes unescaped into the email, and there is no rate limit (set it in the Vercel firewall, phase 18) | `ContactForm.tsx`, `app/api/contact/route.tsx` |
 | *Done.* Next.js 16.1.6 and other dependencies have known vulnerabilities (`npm audit` 2027-01-01: 1 critical, 8 high). Updates exist for all of them | `package-lock.json` |
-| Prices are stored in kronor and shown as öre: 1 099 kr is shown as 11 kr | `formatPrice.ts`, `seed.sql` |
-| If Supabase does not answer, the shop is silently empty | `lib/supabase/products.ts` |
-| Collection pages pass products without a price into the grid and crash | `collections/[slug]/page.tsx` |
-| `decrement_stock` is called but does not exist | `lib/supabase/products.ts` |
+| *Done.* Prices are stored in kronor and shown as öre: 1 099 kr is shown as 11 kr | `formatPrice.ts`, `seed.sql` |
+| *Done.* If Supabase does not answer, the shop is silently empty | `lib/supabase/products.ts` |
+| *Done.* Collection pages pass products without a price into the grid and crash | `collections/[slug]/page.tsx` |
+| *Done.* `decrement_stock` is called but does not exist | `lib/supabase/products.ts` |
 | Both domains are parked and have no mail server, so `info@`, `hej@` and `hello@` do not receive mail | DNS |
 
 Should be fixed:
@@ -86,9 +86,11 @@ Should be fixed:
 | No tests. Checks on pull requests exist since phase 16 | `.github` |
 | An unknown product, page, article or collection shows "not found" but answers with status 200, so search engines keep it (phase 18) | `app/[locale]/**/loading.tsx` |
 | The "not found" page and some page titles are in English on Swedish pages; the redirect that adds the language drops the query string (phase 18) | `app/[locale]`, `proxy.ts` |
+| Error pages answer with status 200, and some button labels are English on Swedish pages (phase 18) | `app/[locale]`, `components` |
+| The collection "Skyddsplagg" mentions CE-approved gear, against the choice in section 3 | Sanity content |
 | Much of the code is typed `any`; generate types from Supabase and Sanity | `lib`, `app` |
 | Two collections have the slug `street`; four products lack images; the three with images have almost no text | Sanity content |
-| The seed has a "before" price that was never charged | `seed.sql` |
+| *Done.* The seed has a "before" price that was never charged | `seed.sql` |
 | *Done.* `testimonial` is left over from another site; `apps/studio/.sanity` is committed. `category` stays, articles use it | `apps/studio` |
 
 ## 6. Legal requirements that affect the build
@@ -100,7 +102,7 @@ terms reviewed before launch.
 |---|---|
 | Withdrawal function, required since 2026-06-19 (Distansavtalslagen 2 kap. 10 a §) | A page "Ångra köp", linked in the footer and in the order email. No login and no reason asked. Name and order number, a confirm step, and an email at once with the time it was received |
 | The standard withdrawal form before the purchase (2 kap. 2 a §) | Linked from the terms and the checkout |
-| Lowest price of the last 30 days next to a reduced price (Prisinformationslagen 7 a §; details in KOVFS 2026:2 from 2027-02-01) | Price history in the database; the earlier price is never typed by hand |
+| Lowest price of the last 30 days next to a reduced price (Prisinformationslagen 7 a §; details in KOVFS 2026:2 from 2027-02-01) | Price history in the database; the earlier price is never typed by hand. To check in the review of the terms: when a sale price is raised during a sale, the price before the sale is still shown as the earlier one |
 | Manufacturer's name, postal and electronic address, product identification and warnings in the offer (GPSR, EU 2023/988, article 19) | Fields in Sanity, shown on the product page |
 | Fibre composition of textiles shown before the purchase (EU 1007/2011, not re-checked) | Field in Sanity, shown on the product page |
 | Company name, address, email, organisation number and VAT number (E-handelslagen 8 §) | Footer and terms |

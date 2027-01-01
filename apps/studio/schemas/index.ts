@@ -13,11 +13,13 @@ import localeText from './localeText'
 import localeTitle from './localeTitle'
 import cookieSettings from './cookieSettings'
 import collection from './collection'
+import manufacturer from './manufacturer'
 import product from './product'
 
 export const schemaTypes = [
   product,
   collection,
+  manufacturer,
   homePage,
   seo,
   footer,

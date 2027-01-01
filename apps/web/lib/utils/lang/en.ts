@@ -52,4 +52,17 @@ export const en: Record<string, string> = {
   contact_error_invalid: "Please check the fields and try again.",
   contact_error_failed:
     "Your message could not be sent. What you wrote is still here, so please try again in a moment.",
+  decrease_quantity: "Decrease quantity",
+  increase_quantity: "Increase quantity",
+  not_for_sale: "Not for sale right now",
+  previous_lowest_price: "Lowest price in the last 30 days",
+  material: "Material",
+  care: "Care",
+  size_guide: "Size guide",
+  safety_information: "Safety information",
+  manufacturer: "Manufacturer",
+  eu_responsible: "Responsible person in the EU",
+  not_found_heading: "404 - Page not found",
+  not_found_body: "The page has been removed, moved or never existed.",
+  back_to_start: "Back to start",
 };
