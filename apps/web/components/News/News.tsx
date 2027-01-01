@@ -43,7 +43,9 @@ export function News({ articles, title, isHome = false }: NewsProps) {
               className={styles.newsContainerItem}
               href={i18Link(`news/${s.url}`, locale)}
             >
-              <img src={`${s.thumbnail}?auto=format&w=404`} alt={s.title} />
+              {s.thumbnail && (
+                <img src={`${s.thumbnail}?auto=format&w=404`} alt={s.title} />
+              )}
               <div className={styles.newsContainerItemContent}>
                 <h3 className="heading-3">{s.title}</h3>
                 <p className={styles.newsItemDescription}>{s.ingress}</p>
