@@ -1,0 +1,108 @@
+name: CI
+
+# Uses no secrets: pull requests from forks and from Dependabot get the same checks.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Public values. The build reads published content from the public dataset.
+      NEXT_PUBLIC_SANITY_PROJECT_ID: ujhkm2yt
+      NEXT_PUBLIC_SANITY_DATASET: production
+      NEXT_PUBLIC_SANITY_API_VERSION: "2024-01-01"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck:web
+      - name: Build
+        run: npm run build
+
+  studio-and-scripts:
+    name: Studio and scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint Studio
+        run: npm run studio:lint
+      - name: Build Studio
+        run: npm run studio:build
+      - name: Type check scripts
+        run: npm run typecheck:scripts
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # Reads the lockfile only, so nothing is installed.
+      - run: npm audit --omit=dev --audit-level=high --workspace=apps/web
+
+  database:
+    name: Migrations on an empty database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      # Plain Postgres has no Supabase roles (anon, authenticated, service_role) or schemas (auth,
+      # storage). The first migration that needs one must also add it to this job.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        # Over TCP: the temporary server that runs during initialization only has a socket.
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Apply migrations, then the seed
+        shell: bash
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          for file in apps/web/supabase/migrations/*.sql apps/web/supabase/seed.sql; do
+            echo "== $file"
+            docker exec -i "$CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$file"
+          done

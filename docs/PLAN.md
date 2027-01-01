@@ -15,7 +15,7 @@ Environments and migrations are in [ENVIRONMENTS.md](ENVIRONMENTS.md).
 
 The link is the Sanity document id (`products.sanity_id`). A product without a price is shown as
 "not for sale", never hidden. Notion is not part of running the shop: the sync created products
-without images and is paused until there is a need for it.
+without images and has been paused since 2027-01-01.
 
 ## 2. Daily work
 
@@ -60,15 +60,17 @@ copy of name, price and VAT, so later product changes do not alter them.
 
 ## 5. What was found
 
+Phase 16 fixed the findings marked *done*.
+
 Must be fixed before the site is public:
 
 | Finding | Where |
 |---|---|
-| `/api/sanity` runs any query from the browser with the server's token. Nothing uses it: delete it | `app/api/sanity/route.tsx` |
-| The site reads Sanity with a write token, and may show drafts. The dataset is public: read without a token, published documents only | `lib/sanity/client.ts` |
-| Locale and slug are pasted into queries; use parameters | `lib/sanity/queries.ts` |
-| The contact form says "sent" after 0.1 seconds even when sending fails. Input goes unescaped into the email, and there is no rate limit | `ContactForm.tsx`, `app/api/contact/route.tsx` |
-| Next.js 16.1.6 and other dependencies have known vulnerabilities (`npm audit` 2027-01-01: 1 critical, 8 high). Updates exist for all of them | `package-lock.json` |
+| *Done.* `/api/sanity` runs any query from the browser with the server's token. Nothing uses it: delete it | `app/api/sanity/route.tsx` |
+| *Done.* The site reads Sanity with a write token, and may show drafts. The dataset is public: read without a token, published documents only | `lib/sanity/client.ts` |
+| *Done.* Locale and slug are pasted into queries; use parameters | `lib/sanity/queries.ts` |
+| *Done.* The contact form says "sent" after 0.1 seconds even when sending fails. Input goes unescaped into the email, and there is no rate limit (set it in the Vercel firewall, phase 18) | `ContactForm.tsx`, `app/api/contact/route.tsx` |
+| *Done.* Next.js 16.1.6 and other dependencies have known vulnerabilities (`npm audit` 2027-01-01: 1 critical, 8 high). Updates exist for all of them | `package-lock.json` |
 | Prices are stored in kronor and shown as öre: 1 099 kr is shown as 11 kr | `formatPrice.ts`, `seed.sql` |
 | If Supabase does not answer, the shop is silently empty | `lib/supabase/products.ts` |
 | Collection pages pass products without a price into the grid and crash | `collections/[slug]/page.tsx` |
@@ -79,13 +81,15 @@ Should be fixed:
 
 | Finding | Where |
 |---|---|
-| The default language is English on the web and Swedish in the Studio | `i18n-config.ts` |
+| *Done.* The default language is English on the web and Swedish in the Studio | `i18n-config.ts` |
 | No canonical or language links, no product data for search engines, no sharing images | `app/[locale]` |
-| No tests and no check on pull requests | `.github` |
+| No tests. Checks on pull requests exist since phase 16 | `.github` |
+| An unknown product, page, article or collection shows "not found" but answers with status 200, so search engines keep it (phase 18) | `app/[locale]/**/loading.tsx` |
+| The "not found" page and some page titles are in English on Swedish pages; the redirect that adds the language drops the query string (phase 18) | `app/[locale]`, `proxy.ts` |
 | Much of the code is typed `any`; generate types from Supabase and Sanity | `lib`, `app` |
 | Two collections have the slug `street`; four products lack images; the three with images have almost no text | Sanity content |
 | The seed has a "before" price that was never charged | `seed.sql` |
-| `testimonial` and `category` are left over from another site; `apps/studio/.sanity` is committed | `apps/studio` |
+| *Done.* `testimonial` is left over from another site; `apps/studio/.sanity` is committed. `category` stays, articles use it | `apps/studio` |
 
 ## 6. Legal requirements that affect the build
 
@@ -110,7 +114,7 @@ Each phase is one or a few small pull requests and ends with something that can 
 
 | Phase | Scope | Done when |
 |---|---|---|
-| 16 Safe base | Update Next.js and the other vulnerable packages; the code findings in section 5 that concern security, Sanity and the contact form; Swedish as default; checks on every pull request (lint, types, build, migrations on an empty database); clean up content and schemas | No high or critical finding in `npm audit`, no open route, no token in the site, checks run on a pull request |
+| 16 Safe base | Update Next.js and the other vulnerable packages; the code findings in section 5 that concern security, Sanity and the contact form; Swedish as default; checks on every pull request (lint, types, build, migrations on an empty database); clean up content and schemas | No high or critical finding in `npm audit` for the web app, no open route, no token in the site, checks run on a pull request |
 | 17 Prices and stock | Öre everywhere, price history, "not for sale", SEK only, read-only access for the public key, `products:sync`, `prices:export`, `prices:import`; product fields for material, care, size guide and manufacturer | Prices are right, a CSV changes ten prices in one go, and a reduced price shows the 30-day price |
 | 18 Online | Hosted Supabase, Vercel, domain, mailboxes and sender verification, search engine data, cookieless statistics, Studio deployed. Password protected until phase 20 | The shop works on nakenmoto.com, and mail to and from the domain works |
 | 19 Checkout | Everything in section 4, the order emails, `orders_to_ship`, shipping email, refunds, the withdrawal page. Automated tests of price, stock and webhook | In test mode: buy, run out of stock, abandon, refund and withdraw all end correctly |

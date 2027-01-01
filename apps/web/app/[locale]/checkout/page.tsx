@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { translate } from "@/lib/utils/lang/translate";
 import { i18Link } from "@/lib/utils/lang/getLink";
+import { isLocale } from "@/i18n-config";
 import styles from "./page.module.scss";
 
 export default async function CheckoutPage({
@@ -9,7 +11,8 @@ export default async function CheckoutPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const t = (key: string) => translate(key, locale as "sv" | "en");
+  if (!isLocale(locale)) notFound();
+  const t = (key: string) => translate(key, locale);
 
   return (
     <main className={styles.container}>

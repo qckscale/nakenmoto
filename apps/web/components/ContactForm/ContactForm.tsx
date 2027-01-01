@@ -2,39 +2,40 @@
 
 import { FormEvent, useState } from "react";
 import styles from "./ContactForm.module.scss";
-import { contact } from "@/lib/sanity";
+import {
+  CONTACT_LIMITS,
+  HONEYPOT_FIELD,
+  INQUIRY_TYPES,
+  sendContact,
+} from "@/lib/contact";
 import { translate } from "@/lib/utils/lang/translate";
 import { usePathname } from "next/navigation";
-
-const INQUIRY_TYPES = [
-  "product_question",
-  "returns_exchanges",
-  "shipping",
-  "general_inquiry",
-] as const;
 
 export function ContactForm() {
   const pathname = usePathname();
   const locale = pathname.startsWith("/en") ? "en" : "sv";
   const [isSending, setIsSending] = useState(false);
   const [successful, setSuccessful] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [errorKey, setErrorKey] = useState<string | null>(null);
+
   const performContact = async (ev: FormEvent<HTMLFormElement>) => {
-    setSuccessful(false);
     ev.preventDefault();
+    setErrorKey(null);
     setIsSending(true);
 
-    setTimeout(() => {
+    const result = await sendContact(new FormData(ev.currentTarget));
+    if (result.ok) {
       setSuccessful(true);
-    }, 100);
-    await contact(form).then(() => setSuccessful(true));
+    } else {
+      setErrorKey(
+        result.error.startsWith("invalid_")
+          ? "contact_error_invalid"
+          : "contact_error_failed"
+      );
+    }
     setIsSending(false);
   };
+
   return (
     <>
       <section className={styles.contactForm}>
@@ -43,50 +44,49 @@ export function ContactForm() {
 
           <div className={styles.sectionWrapper}>
             {successful ? (
-              <p className={styles.submitSuccess}>
+              <p className={styles.submitSuccess} role="status">
                 {translate(
                   "thank_you_for_contacting_us_we_will_reach_back_to_you_as_soon_as_possible",
                   locale
                 )}
               </p>
             ) : (
-              <form onSubmit={performContact} className={styles.contactFormForm}>
+              // method="post" keeps the fields out of the URL if the form is sent before hydration
+              <form
+                method="post"
+                onSubmit={performContact}
+                className={styles.contactFormForm}
+              >
                 <div className={styles.contactFormInput}>
                   <label htmlFor="name">{translate("full_name", locale)}</label>
                   <input
-                    onChange={(ev) =>
-                      setForm({ ...form, name: ev.target.value })
-                    }
                     required
                     type="text"
                     id="name"
+                    name="name"
+                    autoComplete="name"
+                    maxLength={CONTACT_LIMITS.name}
                   />
                 </div>
                 <div className={styles.contactFormInput}>
                   <label htmlFor="email">{translate("email", locale)}</label>
                   <input
-                    onChange={(ev) =>
-                      setForm({ ...form, email: ev.target.value })
-                    }
                     required
                     type="email"
                     id="email"
+                    name="email"
+                    autoComplete="email"
+                    maxLength={CONTACT_LIMITS.email}
                   />
                 </div>
                 <div className={styles.contactFormInput}>
                   <label htmlFor="subject">
                     {translate("what_can_we_help_with", locale)}
                   </label>
-                  <select
-                    id="subject"
-                    required
-                    onChange={(ev) => {
-                      setForm({ ...form, subject: ev.target.value });
-                    }}
-                  >
+                  <select id="subject" name="subject" required>
                     <option value=""></option>
                     {INQUIRY_TYPES.map((key) => (
-                      <option key={key} value={translate(key, locale)}>
+                      <option key={key} value={key}>
                         {translate(key, locale)}
                       </option>
                     ))}
@@ -97,13 +97,26 @@ export function ContactForm() {
                     {translate("message", locale)}
                   </label>
                   <textarea
-                    onChange={(ev) =>
-                      setForm({ ...form, message: ev.target.value })
-                    }
                     required
                     id="message"
+                    name="message"
+                    autoComplete="off"
+                    maxLength={CONTACT_LIMITS.message}
                   ></textarea>
                 </div>
+                <div className="visually-hidden" aria-hidden="true">
+                  <input
+                    type="text"
+                    name={HONEYPOT_FIELD}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+                {errorKey && (
+                  <p className={styles.submitError} role="alert">
+                    {translate(errorKey, locale)}
+                  </p>
+                )}
                 <button
                   disabled={isSending}
                   type="submit"

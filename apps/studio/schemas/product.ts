@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {requireSwedish} from '../lib/requireSwedish'
 
 export default defineType({
   name: 'product',
@@ -14,6 +15,7 @@ export default defineType({
       title: 'Name',
       type: 'localeString',
       group: 'content',
+      validation: (Rule) => Rule.custom(requireSwedish),
     }),
     defineField({
       name: 'slug',
@@ -21,9 +23,10 @@ export default defineType({
       type: 'slug',
       group: 'content',
       options: {
-        source: 'name',
+        source: 'name.sv',
         maxLength: 96,
       },
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'description',
@@ -52,6 +55,7 @@ export default defineType({
       type: 'reference',
       group: 'content',
       to: [{type: 'collection'}],
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'seo',

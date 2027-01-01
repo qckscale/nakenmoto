@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { translate } from "@/lib/utils/lang/translate";
 import { i18Link } from "@/lib/utils/lang/getLink";
 import Link from "next/link";
+import { i18n, isLocale } from "@/i18n-config";
 
 export default function Error({
   reset,
@@ -12,7 +13,8 @@ export default function Error({
   reset: () => void;
 }) {
   const pathname = usePathname();
-  const locale = (pathname.split("/")[1] || "en") as "sv" | "en";
+  const segment = pathname.split("/")[1];
+  const locale = isLocale(segment) ? segment : i18n.defaultLocale;
   const t = (key: string) => translate(key, locale);
 
   return (

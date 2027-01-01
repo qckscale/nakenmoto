@@ -49,4 +49,7 @@ export const en: Record<string, string> = {
   error_body: "An unexpected error occurred. Please try again.",
   try_again: "Try again",
   back_to_shop: "Back to shop",
+  contact_error_invalid: "Please check the fields and try again.",
+  contact_error_failed:
+    "Your message could not be sent. What you wrote is still here, so please try again in a moment.",
 };

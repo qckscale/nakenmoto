@@ -1,49 +1,47 @@
 name: Notion to Sanity Sync
 
+# Paused: Notion is not part of running the shop. The sync created products without images, so it
+# no longer starts from Notion and runs only when someone starts it by hand.
+# See docs/PLAN.md, section 1.
+
 on:
-  repository_dispatch:
-    types: [notion-sync]
   workflow_dispatch:
     inputs:
       run_scaffold:
         description: 'Run Sanity→Supabase commerce scaffold after sync'
         required: false
-        default: 'false'
+        default: false
         type: boolean
       run_health_check:
         description: 'Run cross-system health check after sync'
         required: false
-        default: 'false'
+        default: false
         type: boolean
+
+permissions:
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run sync (single page)
-        if: github.event_name == 'repository_dispatch'
-        run: npx tsx scripts/notion-to-sanity.ts --page-id "${{ github.event.client_payload.notion_page_id }}"
-        env:
-          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
-          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
-          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
-          SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
-
-      - name: Run sync (batch)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Run sync
         run: npx tsx scripts/notion-to-sanity.ts --batch
         env:
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
@@ -52,7 +50,7 @@ jobs:
           SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
 
       - name: Scaffold Supabase commerce rows
-        if: github.event_name == 'workflow_dispatch' && inputs.run_scaffold
+        if: inputs.run_scaffold
         run: npx tsx scripts/sanity-to-supabase.ts
         env:
           SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
@@ -62,7 +60,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Run health check
-        if: github.event_name == 'workflow_dispatch' && inputs.run_health_check
+        if: inputs.run_health_check
         run: npx tsx scripts/health-check.ts
         env:
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}

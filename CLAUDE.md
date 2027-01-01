@@ -34,7 +34,7 @@ moto/
 │   │   │   ├── [locale]/         # Localised routes: landing, shop, collections,
 │   │   │   │                     #   cart, checkout, news, contact
 │   │   │   ├── [...not_found]/   # Catch-all 404
-│   │   │   ├── api/              # Route handlers (contact, sanity)
+│   │   │   ├── api/              # Route handlers (contact)
 │   │   │   ├── globals.scss
 │   │   │   ├── robots.tsx
 │   │   │   └── sitemap.tsx
@@ -110,7 +110,6 @@ section 4. Amounts are integers in öre.
 # Sanity
 NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
-SANITY_API_TOKEN=
 
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=
@@ -119,6 +118,8 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 # Resend
 RESEND_API_KEY=
+CONTACT_FROM=
+CONTACT_TO=
 ```
 
 ## Design references

@@ -1,11 +1,23 @@
-# Sanity Blogging Content Studio
+# NakenMoto Studio
 
-Congratulations, you have now installed the Sanity Content Studio, an open source real-time content editing environment connected to the Sanity backend.
+Sanity Studio for the shop's content: products, collections, articles, pages and settings, in
+Swedish and English. Prices, sizes and stock are not here; they are in Supabase
+(`docs/PLAN.md`, section 1).
 
-Now you can do the following things:
+Run from the repository root:
 
-- [Read “getting started” in the docs](https://www.sanity.io/docs/introduction/getting-started?utm_source=readme)
-- Check out the example frontend: [React/Next.js](https://github.com/sanity-io/tutorial-sanity-blog-react-next)
-- [Read the blog post about this template](https://www.sanity.io/blog/build-your-own-blog-with-sanity-and-next-js?utm_source=readme)
-- [Join the community Slack](https://slack.sanity.io/?utm_source=readme)
-- [Extend and build plugins](https://www.sanity.io/docs/content-studio/extending?utm_source=readme)
+```bash
+npm run studio:dev      # http://localhost:3333
+npm run studio:lint
+npm run studio:build
+npm run studio:deploy   # publishes the Studio; needs a Sanity login
+```
+
+- The Studio edits the `production` dataset, also when it runs locally. Set
+  `SANITY_STUDIO_DATASET` to use another dataset.
+- Document types are in `schemas/` and are registered in `schemas/index.ts`; the menu is in
+  `sanity.config.ts`. The web app's queries are in `apps/web/lib/sanity/queries.ts`: change both
+  when a field is renamed or removed.
+- Swedish is the default language (`sanity.constants.ts`). Slugs are generated from the Swedish
+  text and must be unique within their document type.
+- Dependencies are locked by `package-lock.json` in the repository root.

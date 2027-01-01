@@ -12,14 +12,12 @@ import localeString from './localeString'
 import localeText from './localeText'
 import localeTitle from './localeTitle'
 import cookieSettings from './cookieSettings'
-import testimonial from './testimonial'
 import collection from './collection'
 import product from './product'
 
 export const schemaTypes = [
   product,
   collection,
-  testimonial,
   homePage,
   seo,
   footer,
