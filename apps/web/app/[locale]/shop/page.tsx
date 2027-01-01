@@ -1,16 +1,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  ALL_PRODUCTS_GROQ,
-  PRODUCTS_BY_COLLECTION_GROQ,
-  COLLECTIONS_GROQ,
-  client,
-} from "@/lib/sanity";
-import { ProductContent, Product, Collection } from "@/types/product";
+import { COLLECTIONS_GROQ, client } from "@/lib/sanity";
+import { getProducts } from "@/lib/catalog";
+import { Collection } from "@/types/product";
 import { ProductGrid } from "@/components/ProductGrid/ProductGrid";
 import { CollectionFilter } from "@/components/CollectionFilter/CollectionFilter";
 import { Suspense } from "react";
-import { getAllProductPricing } from "@/lib/supabase/products";
 import { isLocale } from "@/i18n-config";
 
 export const metadata: Metadata = {
@@ -28,34 +23,14 @@ export default async function ShopPage({
   if (!isLocale(locale)) notFound();
   const { collection } = await searchParams;
 
-  const [productContent, collections, allPricing] = await Promise.all([
-    collection
-      ? client.fetch<ProductContent[]>(
-          PRODUCTS_BY_COLLECTION_GROQ,
-          { collectionSlug: collection, locale },
-          { next: { revalidate: 60 } }
-        )
-      : client.fetch<ProductContent[]>(
-          ALL_PRODUCTS_GROQ,
-          { locale },
-          { next: { revalidate: 60 } }
-        ),
+  const [products, collections] = await Promise.all([
+    getProducts(locale, collection),
     client.fetch<Collection[]>(
       COLLECTIONS_GROQ,
       { locale },
       { next: { revalidate: 60 } }
     ),
-    getAllProductPricing(),
   ]);
-
-  const pricingMap = new Map(allPricing.map((p) => [p.sanity_id, p]));
-
-  const products: Product[] = (productContent || [])
-    .filter((pc) => pricingMap.has(pc._id))
-    .map((pc) => ({
-      ...pc,
-      pricing: pricingMap.get(pc._id)!,
-    }));
 
   return (
     <div className="container-width container-width-page">

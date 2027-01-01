@@ -88,25 +88,7 @@
 }
 
 .priceBlock {
-  display: flex;
-  align-items: center;
-  gap: $spacing-sm;
   margin-bottom: $spacing-xl;
-}
-
-.price {
-  font-size: 18px;
-}
-
-.salePrice {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.comparePrice {
-  font-size: 16px;
-  color: var(--color-fg-muted);
-  text-decoration: line-through;
 }
 
 .sizeSection {

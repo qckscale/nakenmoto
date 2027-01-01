@@ -1,10 +1,11 @@
 import { Product } from "@/types/product";
+import { Locale } from "@/i18n-config";
 import { ProductCard } from "@/components/ProductCard/ProductCard";
 import styles from "./ProductGrid.module.scss";
 
 interface Props {
   products: Product[];
-  locale: string;
+  locale: Locale;
 }
 
 export function ProductGrid({ products, locale }: Props) {

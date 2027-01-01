@@ -1,0 +1,38 @@
+@use "../../styles/variables" as *;
+
+.section {
+  border-top: 1px solid var(--color-border);
+  margin-top: $spacing-lg;
+  padding-top: $spacing-lg;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.heading,
+.summary {
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-fg-muted);
+}
+
+.heading {
+  margin: 0 0 $spacing-sm;
+}
+
+.summary {
+  cursor: pointer;
+}
+
+.text {
+  margin: 0;
+  font-style: normal;
+  overflow-wrap: anywhere;
+  // Addresses and care instructions have line breaks.
+  white-space: pre-line;
+
+  a {
+    color: var(--color-fg);
+  }
+}

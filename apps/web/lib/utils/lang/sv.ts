@@ -52,4 +52,17 @@ export const sv: Record<string, string> = {
   contact_error_invalid: "Kontrollera fälten och försök igen.",
   contact_error_failed:
     "Meddelandet kunde inte skickas. Det du skrev finns kvar, så försök gärna igen om en stund.",
+  decrease_quantity: "Minska antal",
+  increase_quantity: "Öka antal",
+  not_for_sale: "Inte till salu just nu",
+  previous_lowest_price: "Tidigare lägsta pris 30 dagar",
+  material: "Material",
+  care: "Skötselråd",
+  size_guide: "Storleksguide",
+  safety_information: "Säkerhetsinformation",
+  manufacturer: "Tillverkare",
+  eu_responsible: "Ansvarig person i EU",
+  not_found_heading: "404 - Sidan hittades inte",
+  not_found_body: "Sidan har tagits bort, flyttats eller aldrig funnits.",
+  back_to_start: "Till startsidan",
 };

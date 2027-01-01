@@ -2,9 +2,9 @@ import { HOMEPAGE_GROQ, client } from "@/lib/sanity";
 import styles from "./page.module.scss";
 import { News } from "@/components/News/News";
 import { ContactForm } from "@/components/ContactForm/ContactForm";
-import { ProductContent, Product } from "@/types/product";
+import { ProductContent } from "@/types/product";
 import { ProductGrid } from "@/components/ProductGrid/ProductGrid";
-import { getAllProductPricing } from "@/lib/supabase/products";
+import { withOffers } from "@/lib/catalog";
 import { translate } from "@/lib/utils/lang/translate";
 import { HeroSlider } from "@/components/HeroSlider/HeroSlider";
 import Link from "next/link";
@@ -31,25 +31,12 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [data, allPricing] = await Promise.all([
-    client.fetch<any>(
-      HOMEPAGE_GROQ,
-      { locale, start: 0, end: 3 },
-      { next: { revalidate: 60 } }
-    ),
-    getAllProductPricing(),
-  ]);
+  const data = await client.fetch<any>(
+    HOMEPAGE_GROQ,
+    { locale, start: 0, end: 3 },
+    { next: { revalidate: 60 } }
+  );
   const { page, articles, collections } = data || {};
-
-  const pricingMap = new Map(allPricing.map((p) => [p.sanity_id, p]));
-  const featuredContent: ProductContent[] =
-    page?.homePage?.featuredProducts || [];
-  const featuredProducts: Product[] = featuredContent
-    .filter((pc) => pricingMap.has(pc._id))
-    .map((pc) => ({
-      ...pc,
-      pricing: pricingMap.get(pc._id)!,
-    }));
 
   const heroSlides = page?.homePage?.heroSlides || [];
 
@@ -62,12 +49,10 @@ export default async function Home({
     | { title: string; slug: string; products: ProductContent[] }
     | undefined;
 
-  const spotlightProducts: Product[] = (spotlightCollection?.products || [])
-    .filter((pc) => pricingMap.has(pc._id))
-    .map((pc) => ({
-      ...pc,
-      pricing: pricingMap.get(pc._id)!,
-    }));
+  const [featuredProducts, spotlightProducts] = await Promise.all([
+    withOffers(page?.homePage?.featuredProducts),
+    withOffers(spotlightCollection?.products),
+  ]);
 
   return (
     <main className={styles.homepageContainer}>

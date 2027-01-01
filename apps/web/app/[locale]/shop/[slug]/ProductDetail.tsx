@@ -1,48 +1,50 @@
 "use client";
 
 import { useState } from "react";
-import { Product } from "@/types/product";
+import { ProductWithDetails } from "@/types/product";
+import { Locale } from "@/i18n-config";
 import { useCart } from "@/lib/cart";
-import { formatPrice } from "@/lib/utils/formatPrice";
-import { getLocalizedPrice } from "@/lib/utils/getLocalizedPrice";
 import { translate } from "@/lib/utils/lang/translate";
 import BlockContent from "@/components/BlockContent/BlockContent";
+import { ProductPrice } from "@/components/ProductPrice/ProductPrice";
+import { ProductInformation } from "@/components/ProductInformation/ProductInformation";
 import styles from "./ProductDetail.module.scss";
 
 interface Props {
-  product: Product;
-  locale: "sv" | "en";
+  product: ProductWithDetails;
+  locale: Locale;
 }
 
 export function ProductDetail({ product, locale }: Props) {
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const { offer, images } = product;
+  const variants = offer?.variants ?? [];
+  const isSoldOut = variants.every((variant) => variant.stock <= 0);
+
+  const [selectedSize, setSelectedSize] = useState<string | null>(
+    variants.length === 1 && !isSoldOut ? variants[0].size : null
+  );
   const [activeImage, setActiveImage] = useState(0);
   const { addItem } = useCart();
 
-  const { price, compareAtPrice, currency } = getLocalizedPrice(
-    product.pricing,
-    locale
+  const selectedVariant = variants.find(
+    (variant) => variant.size === selectedSize && variant.stock > 0
   );
 
   const handleAddToCart = () => {
-    if (!selectedSize) return;
+    if (!offer || !selectedVariant) return;
     addItem(
       {
         id: product._id,
         name: product.name,
         slug: product.slug,
-        price,
-        compareAtPrice,
-        image: product.images?.[0]?.url || "",
-        currency,
+        priceOre: offer.priceOre,
+        image: images[0]?.url ?? null,
       },
-      selectedSize
+      selectedVariant
     );
   };
 
-  const isOnSale = compareAtPrice != null && compareAtPrice > price;
-  const currentImage = product.images?.[activeImage];
-  const variants = product.pricing.variants;
+  const currentImage = images[activeImage];
 
   return (
     <div className="container-width container-width-page">
@@ -58,9 +60,9 @@ export function ProductDetail({ product, locale }: Props) {
               />
             )}
           </div>
-          {product.images?.length > 1 && (
+          {images.length > 1 && (
             <div className={styles.thumbnails}>
-              {product.images.map((img, i) => (
+              {images.map((img, i) => (
                 <button
                   key={img._key}
                   className={`${styles.thumb} ${i === activeImage ? styles.thumbActive : ""}`}
@@ -86,14 +88,7 @@ export function ProductDetail({ product, locale }: Props) {
           <h1 className={styles.name}>{product.name}</h1>
 
           <div className={styles.priceBlock}>
-            <span className={isOnSale ? styles.salePrice : styles.price}>
-              {formatPrice(price, locale, currency)}
-            </span>
-            {isOnSale && (
-              <span className={styles.comparePrice}>
-                {formatPrice(compareAtPrice!, locale, currency)}
-              </span>
-            )}
+            <ProductPrice offer={offer} locale={locale} large />
           </div>
 
           {variants.length > 0 && (
@@ -103,7 +98,7 @@ export function ProductDetail({ product, locale }: Props) {
               </span>
               <div className={styles.sizes}>
                 {variants.map((variant) => {
-                  const outOfStock = variant.stock_count <= 0;
+                  const outOfStock = variant.stock <= 0;
                   return (
                     <button
                       key={variant.size}
@@ -112,6 +107,7 @@ export function ProductDetail({ product, locale }: Props) {
                         !outOfStock && setSelectedSize(variant.size)
                       }
                       disabled={outOfStock}
+                      aria-pressed={selectedSize === variant.size}
                       title={
                         outOfStock
                           ? translate("out_of_stock", locale)
@@ -126,19 +122,23 @@ export function ProductDetail({ product, locale }: Props) {
             </div>
           )}
 
-          <button
-            className={styles.addToCart}
-            disabled={!selectedSize}
-            onClick={handleAddToCart}
-          >
-            {translate("add_to_cart", locale)}
-          </button>
+          {offer && (
+            <button
+              className={styles.addToCart}
+              disabled={!selectedVariant}
+              onClick={handleAddToCart}
+            >
+              {translate(isSoldOut ? "out_of_stock" : "add_to_cart", locale)}
+            </button>
+          )}
 
           {product.description && (
             <div className={styles.description}>
               <BlockContent content={product.description} />
             </div>
           )}
+
+          <ProductInformation product={product} locale={locale} />
         </div>
       </div>
     </div>
