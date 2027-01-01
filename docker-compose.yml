@@ -1,0 +1,48 @@
+# Test environment: the built site next to the local Supabase stack. Production runs on Vercel.
+# Start it with `make up`, which passes .env (optional, MOTO_* settings) and apps/web/.env.local.
+# Settings for one machine go in docker-compose.override.yml, which is not in git.
+name: moto
+
+services:
+  web:
+    image: moto-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Written into the code at build time. Public values only.
+        NEXT_PUBLIC_SANITY_PROJECT_ID: ${NEXT_PUBLIC_SANITY_PROJECT_ID:?set in apps/web/.env.local}
+        NEXT_PUBLIC_SANITY_DATASET: ${NEXT_PUBLIC_SANITY_DATASET:-production}
+        NEXT_PUBLIC_SANITY_API_VERSION: ${NEXT_PUBLIC_SANITY_API_VERSION:-2024-01-01}
+        NEXT_PUBLIC_SUPABASE_URL: ${MOTO_SUPABASE_URL:-${NEXT_PUBLIC_SUPABASE_URL:-}}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    env_file:
+      - apps/web/.env.local
+    environment:
+      # These win over env_file. Inside the container, localhost is the container itself: use
+      # MOTO_SUPABASE_URL=http://host.docker.internal:54321 for the local Supabase stack.
+      NEXT_PUBLIC_SUPABASE_URL: ${MOTO_SUPABASE_URL:-${NEXT_PUBLIC_SUPABASE_URL:-}}
+      BASE_URL: ${MOTO_BASE_URL:-http://localhost:3001}
+      TZ: ${TIMEZONE:-Europe/Stockholm}
+    ports:
+      - "${MOTO_BIND_ADDRESS:-127.0.0.1}:${MOTO_WEB_PORT:-3001}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # The image has no curl.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
