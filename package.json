@@ -6,7 +6,11 @@
     "dev": "npm run dev --workspace=apps/web",
     "build": "npm run build --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/web",
+    "typecheck:web": "next typegen apps/web && tsc --noEmit -p apps/web",
+    "typecheck:scripts": "tsc --noEmit -p scripts/tsconfig.json",
     "studio:dev": "npm run dev --workspace=apps/studio",
+    "studio:lint": "npm run lint --workspace=apps/studio",
+    "studio:build": "npm run build --workspace=apps/studio",
     "studio:deploy": "npm run deploy --workspace=apps/studio"
   }
 }
