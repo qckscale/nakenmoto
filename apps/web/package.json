@@ -9,14 +9,14 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@formatjs/intl-localematcher": "^0.4.2",
+    "@formatjs/intl-localematcher": "^0.10.4",
     "@portabletext/react": "^6.0.0",
     "@sanity/asset-utils": "^2.3.0",
     "@sanity/client": "^7.16.0",
     "@sanity/image-url": "^2.0.3",
-    "@supabase/supabase-js": "^2.98.0",
+    "@supabase/supabase-js": "^2.121.0",
     "date-fns": "^4.1.0",
-    "highlight.js": "^11.11.0",
+    "highlight.js": "^11.13.0",
     "js-cookie": "^3.0.8",
     "negotiator": "^0.6.3",
     "next": "^16.5.3",
@@ -30,10 +30,10 @@
     "@types/negotiator": "^0.6.4",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.5.3",
-    "next-devtools-mcp": "^0.3.10",
+    "next-devtools-mcp": "^0.4.2",
     "typescript": "^5.9.0"
   }
 }
