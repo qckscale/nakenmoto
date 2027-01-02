@@ -12,12 +12,18 @@ function getLocale(request: NextRequest): string | undefined {
   // @ts-ignore locales are readonly
   const locales: string[] = i18n.locales;
 
-  // Use negotiator and intl-localematcher to get best locale
-  let languages = new Negotiator({ headers: negotiatorHeaders }).languages(
-    locales
-  );
+  const negotiator = new Negotiator({ headers: negotiatorHeaders });
 
-  const locale = matchLocale(languages, locales, i18n.defaultLocale);
+  // Two fallbacks: visitors who ask only for other languages get English, those
+  // who state no language (crawlers, curl) get Swedish, as the shop sells in Sweden
+  const namesLanguage = negotiator.languages().some((name) => name !== "*");
+  const fallback = namesLanguage ? "en" : i18n.defaultLocale;
+
+  // Use negotiator and intl-localematcher to get best locale.
+  // The fallback goes first so that it also wins a "*" match
+  let languages = negotiator.languages([fallback, ...locales]);
+
+  const locale = matchLocale(languages, locales, fallback);
   return locale;
 }
 
